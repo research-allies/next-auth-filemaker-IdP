@@ -16,16 +16,18 @@
 - **Naming:** camelCase field names matching FM schema; singular table names (`user` not `users`)
 - **Module system:** ESM-first (`"type": "module"`), dual CJS/ESM build via tsup
 - **Server-only:** `loadConfigFromEnv()` must never be imported from client code
-- **No FM tokens in JWT** — JWT contains identity + roles only
+- **No FM tokens in JWT** — JWT contains identity and project assignments only (`projectId`, `projectName`, `roles`, `projectDatabase`)
 - **No `status_bool`** exposed to the auth package (internal FM field)
 - **Portal fields** use `TableName::fieldName` format (e.g., `project::projectName`)
 - **Error classes:** Always extend `FileMakerIdPError` base class
 - **Fire-and-forget:** `fmLogout` calls log warnings but never throw
+- **Callbacks stay factories** (`createJwtCallback()`, `createSessionCallback()`), not plain functions, so options can be added later
+- **`src/utils.ts` stays a separate module,** and `getFetch()` stays a helper; don't fold or inline them
 
 ## Architecture
 
-See `plans/ImplementationPlan.md` for the full 11-step build plan (source of truth).
-See `IntegrationProc.md` for consuming app integration guide.
+The code is the source of truth: `src/types.ts` and `src/env.ts` define the config, field mapping and user types, and `src/callbacks.ts` the JWT and session shapes. `plans/ImplementationPlan.md` records the original design and its reasons; it does not cover `projectDatabase` (added in 0.4.0).
+See `README.md` (from "Installation" on) for the consuming app integration guide.
 
 ## Key Decisions
 
